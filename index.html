@@ -27,7 +27,22 @@ button:active{opacity:.76}
 #action:after{transform:scaleX(-1)}
 #action svg{margin-right:.65em;width:.8em;fill:currentColor;filter:drop-shadow(0 0 5px #ffe9a2);animation:light 2.4s ease-in-out infinite}
 @keyframes light{50%{opacity:.5;filter:drop-shadow(0 0 10px #fff)}}
-.ended #action{top:92%;top:min(92%,calc(100% - env(safe-area-inset-bottom) - 19px))}
+#action .replay-icon{display:none}
+main.ended #envelope{
+ top:9px;top:max(9px,env(safe-area-inset-top));right:4px;right:max(4px,env(safe-area-inset-right));left:auto;
+ width:auto;height:44px;padding:0 12px;min-width:44px;color:#ffe9c5;animation:showReplay .45s ease-out both
+}
+@keyframes showReplay{from{opacity:0}to{opacity:1}}
+main.ended #action{
+ position:static;transform:none;min-height:44px;gap:.55em;font-size:.9rem;letter-spacing:.14em;
+ color:inherit;text-shadow:none;filter:drop-shadow(0 1px 3px #000)
+}
+main.ended #action:before,main.ended #action:after,main.ended #action .open-icon{display:none}
+main.ended #action .replay-icon{
+ display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;
+ stroke-width:1.65;margin:0;filter:none;animation:none
+}
+main.ended #envelope:active #action{opacity:.67}
 .watch #envelope,main:not(.watch) #tools,#rotate{display:none}
 #tools{position:absolute;display:flex;align-items:center;justify-content:flex-end;gap:.3rem;top:9px;right:10px;top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));transition:opacity .45s}
 #tools button,#rotate{justify-content:center;align-items:center;min-width:44px;height:44px;filter:drop-shadow(0 1px 3px #000)}
@@ -49,7 +64,8 @@ main.quiet #tools,main.quiet #rotate{opacity:0;pointer-events:none}
  main.watch #rotate,main.ended #rotate{display:flex;position:absolute;top:9px;top:max(9px,env(safe-area-inset-top));left:4px;left:max(4px,env(safe-area-inset-left));width:auto;padding:0 12px;gap:.55em;white-space:nowrap;font-size:.9rem;color:#ffe9c5;transition:opacity .45s}
  main.turned{width:100vh;width:100dvh;height:100vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
  main.turned #rotate{top:6px;left:6px;left:max(6px,env(safe-area-inset-top));font-size:.88rem}
- main.turned.ended #action{top:92%}
+ main.turned.ended #envelope{top:6px;right:6px;right:max(6px,env(safe-area-inset-bottom))}
+ main.turned.ended #action{font-size:.88rem}
  main.turned #tools{top:6px;right:max(8px,env(safe-area-inset-bottom))}
 }
 @media (max-height:530px) and (orientation:landscape){#action{font-size:.9rem}}
@@ -60,7 +76,7 @@ main.quiet #tools,main.quiet #rotate{opacity:0;pointer-events:none}
 <main id="card">
  <canvas id="scene" aria-label="极光下的星光圣诞树"></canvas>
  <button id="envelope" aria-label="圣诞快乐，轻触开启有声贺卡" disabled>
-  <span id="action"><svg viewBox="0 0 12 15" aria-hidden="true"><path d="M1 1L11 7.5 1 14Z"/></svg><span id="label">轻触开启</span></span>
+  <span id="action"><svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.3v5.4h5.4M3.8 9.5a8.5 8.5 0 1 1 .55 6.5"/></svg><svg class="open-icon" viewBox="0 0 12 15" aria-hidden="true"><path d="M1 1L11 7.5 1 14Z"/></svg><span id="label">轻触开启</span></span>
  </button>
  <div id="tools">
   <button id="toggle" aria-label="暂停">
