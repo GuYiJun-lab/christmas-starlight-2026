@@ -643,32 +643,31 @@ function init(canvas){
  for(let i=0;i<16200;i++)tail.push({u:random(),v:spread(),w:spread(),a:random(),z:random(),p:random()});
  for(let i=0;i<12400;i++)wreath.push({h:random(),r:spread(),a:spread(),p:random(),q:random()});
  for(let i=0;i<380;i++)snow.push({x:random()*1280,y:random()*1650,z:random()**3,a:random()*tau});
- const coords=[[.46,640,105],[.78,708,120],[1.33,832,187],[1.66,812,244],[2.15,733,354],[2.6,592,447],[2.95,500,509],[3.36,408,540],[3.73,410,555],[4.1,444,554],[4.5,329,534],[4.78,281,509],[5.06,326,489],[5.43,464,491],[5.79,641,495],[6.2,837,517],[6.55,877,527],[6.95,823,514],[7.25,707,496]];
+
+ // Fall gently, slow to a stop at the lake, and skate into the first spiral.
  function path(t){
-  if(t<=coords[0][0])return [640,105];if(t>=7.25)return [707,496];
-  let k=0;while(coords[k+1][0]<t)k++;
-  let a=coords[max(0,k-1)],b=coords[k],c=coords[k+1],d=coords[min(coords.length-1,k+2)],u=(t-b[0])/(c[0]-b[0]);
-  return [1,2].map(i=>b[i]+.5*u*(c[i]-a[i]+u*(2*a[i]-5*b[i]+4*c[i]-d[i]+u*(3*(b[i]-c[i])+d[i]-a[i]))))
+  const u=smooth(1.55,5.94,t), v=smooth(5.94,9.02,t);
+  return [640+132*sin(PI*u)-202*u+454*v,105+443*u-48*sin(PI*v)+31*v]
  }
  function opening(t){
-  const fade=1-smooth(6.83,7.56,t),clear=1-smooth(.4,1.5,t),span=tail.length*dust.detail;
+  const fade=1-smooth(8.62,9.55,t),clear=1-smooth(1,3.2,t),span=tail.length*dust.detail;
   if(clear>0)for(let i=0;i<span;i++){
    const p=tail[i],u=p.u;
-   if(u>clear)continue;
+   if(u>clear+.08)continue;
    let a=u*5.52*tau+t*.57,depth=sin(a),r=9+241*u;
-   dot(640+r*cos(a)+p.v*12,106+469*u+depth*11+p.w*15,p.z*1.48+1.32,.83*(.77+.49*depth)*(.48+p.a),silver)
+   dot(640+r*cos(a)+p.v*12,106+469*u+depth*11+p.w*15,p.z*1.48+1.32,.83*(1-smooth(clear-.06,clear+.08,u))*(.77+.49*depth)*(.48+p.a),silver)
   }
-  if(t>.48){
+  if(t>1.55){
    const hist=Array.from({length:100},(_,i)=>path(t-i*.0066)),wind=smooth(4.35,4.94,t);
    for(let i=0;i<span*.72;i++){
     let p=tail[i],u=p.u,a=hist[floor(u*99)];
-    if(t-u*.67<.46)continue;
-    dot(a[0]+p.v*(8+77*u),a[1]+p.w*(10+58*u),1.05+p.a*1.45,fade*(1-u)**2*(.27+.48*p.z)*(1-.36*wind),silver)
+    if(t-u*.67<1.55)continue;
+    dot(a[0]+p.v*(8+77*u),a[1]+p.w*(10+58*u),1.05+p.a*1.45,fade*smooth(1.55,2.15,t)*(1-u)**2*(.27+.48*p.z)*(1-.36*wind),silver)
    }
   }
   const [x,y]=path(t);
-  if(t>2.5){
-   const onset=fade*smooth(2.5,3.7,t),ref=1010-y;
+  if(t>4.52){
+   const onset=fade*smooth(4.52,5.98,t),ref=1010-y;
    glow(fg,ice,x,max(y,ref)+83,124,500,onset*.84);
    glow(fg,ice,x,max(y,ref)+68,50,410,onset*.92);
    for(let j=0;j<74;j++){
@@ -676,17 +675,17 @@ function init(canvas){
     glow(fg,ice,xx,max(y,ref)+dy,63+sin(j*1.63)*33+j*.32,2,.45*onset)
    }
   }
-  if(t>3.13){
-   fg.save();fg.translate(493,553);fg.scale(1,.215);fg.lineWidth=3;
+  if(t>5.15){
+   fg.save();fg.translate(438,548);fg.scale(1,.215);fg.lineWidth=3;
    for(let i=0;i<10;i++){
-    const u=(t-3.13)*.46-i*.11;if(u<=0||u>=1)continue;
-    fg.strokeStyle='rgba(161,210,255,'+(.72*(1-u)**2)+')';fg.beginPath();fg.arc(0,0,306*u,0,tau);fg.stroke();
+    const u=(t-5.15)*.41-i*.11;if(u<=0||u>=1)continue;
+    fg.strokeStyle='rgba(161,210,255,'+(.72*fade*(1-u)**2)+')';fg.beginPath();fg.arc(0,0,306*u,0,tau);fg.stroke();
    }fg.restore()
   }
   return [x,y,56]
  }
  function whirl(t,bloom,gold){
-  const reach=smooth(4.32,7.54,t);if(!reach)return;
+  const reach=smooth(6.29,9.56,t);if(!reach)return;
   const tint=lerp(lerp(silver,rose,bloom),honey,gold),spin=t*.57;
   for(let i=0,N=circle.length*dust.detail;i<N;i++){
    const p=circle[i];if(p.u>reach)continue;
@@ -755,9 +754,10 @@ function init(canvas){
  }
  function shape(t,clock,active){
   // Continuous transitions between a silver pine, a fluted rose ribbon and a gold spiral.
-  const pinkness=smooth(21,25.2,t)*(1-smooth(28.2,32.1,t)),gold=smooth(35,39.2,t);
-  const height=active?clamp((t-5.76)/9.84):1;
-  const rise=1-height,appear=smooth(5.76,7.54,t);
+  const pinkness=smooth(21.92,25.65,t)*(1-smooth(28.2,32.1,t)),gold=smooth(35,39.2,t);
+  const advance=active?clamp((t-9.02)/10.65):1;
+  const height=advance*(.38+.62*advance);
+  const rise=1-height,appear=smooth(8.79,10.1,t);
   const angle=clock*.50, cosA=cos(angle),sinA=sin(angle),radius=240+79*pinkness-17*gold;
   const base=579-34*gold,tip=81+30*gold;
   const hue=lerp(lerp(silver,rose,pinkness),[1,.74,.5],gold*.8);
@@ -766,11 +766,11 @@ function init(canvas){
   const gran=dust.detail;
   let front=1;
   whirl(t,pinkness,gold);
-  let traveller=t<7.6?opening(t):null;
-  if(t<6.83)return traveller;
-  front=smooth(6.83,7.6,t);
+  let traveller=t<9.56?opening(t):null;
+  if(t<8.62)return traveller;
+  front=smooth(8.62,9.56,t);
   // A fixed spiral is successively illuminated by a travelling point.
-  const turn=3.28+.23*sin(.88*clock)-2.03*(1-smooth(7.85,13,t)),strandPoint=[0,0,0];
+  const turn=3.51858+smooth(9.25,13.3,t)*(.19*sin(.88*clock)-.22),strandPoint=[0,0,0];
   function strand(u,shift=0,offset=0){
    let phase=turn+u*5.44*tau+shift;
    let r=8+u*(radius+13)+offset;
@@ -839,7 +839,7 @@ function init(canvas){
     }
    }
    // Each ornament traverses a separate latitude. Back-facing ornaments disappear into the branches.
-   const deployed=smooth(15.2,17.9,t);
+   const deployed=smooth(18.15,21.4,t);
    if(deployed){
     for(const p of ornaments){
      let a=p.theta+angle,z=sin(a),k=smooth(-.27,.29,z)*deployed;
@@ -871,7 +871,7 @@ function init(canvas){
      fg.moveTo(640+r*.18*co,y-27);fg.quadraticCurveTo(640+r*.73*v,y+31,x,y-4);fg.stroke();
     }
    }fg.restore();
-   for(const [start,end,rev] of [[20.1,24.4,false],[29.4,32.1,true],[33.6,37.9,false]]){
+   for(const [start,end,rev] of [[21.25,25.45,false],[29.4,32.1,true],[33.6,37.9,false]]){
     if(t<start||t>end)continue;
     let pulse=smooth(start,start+.28,t)*(1-smooth(end-.29,end,t));let u=(t-start)/(end-start);if(rev)u=1-u;
     for(let k=44;k>=0;k--){
@@ -883,14 +883,14 @@ function init(canvas){
   }
   let [x,y]=strand(rise);
   if(traveller){const [a,b]=traveller;x=mix(a,x,front);y=mix(b,y,front)}
-  let settle=smooth(15.76,16.38,t);
+  let settle=smooth(19.27,19.85,t);
   return [mix(x,640,settle),mix(y,tip,settle),56+settle*15]
  }
  let lastScale=0,previous='',still=null;
  return function frame(elapsed,state){
   const active=state==='play',cover=state==='cover';
-  const t=active?elapsed:cover?18.2+sin(elapsed*.28)*.7:49.83+elapsed*.62;
-  const clock=cover?t+elapsed*.62:t;
+  const t=active?elapsed:cover?21.52+sin(elapsed*.21)*.28:49.83+elapsed*.62;
+  const clock=cover?18.1+elapsed*.37:t;
   const width=canvas.clientWidth||innerWidth,height=canvas.clientHeight||innerHeight,ratio=width/height,portrait=ratio<.94;
   const dpr=min(devicePixelRatio||1,2.6,sqrt(4800000/(width*height)));
   const w=Math.round(width*dpr),h=Math.round(height*dpr);
@@ -900,7 +900,7 @@ function init(canvas){
   }
   previous=state;
   const outro=cover?1:smooth(47.4,49.7,t);
-  const yy=portrait?min(w/(715+94*(1-smooth(5.2,7.7,t))),h/1020):min(h/720,w/1170),S=yy*(portrait?1:1-.124*outro);
+  const yy=portrait?min(w/715,h/1020):min(h/720,w/1170),S=yy*(portrait?1:1-.124*outro);
   const OX=w*.5-640*S,OY=portrait?(h*.493-343*S):mix(h*.5-360*S,.4*h-318*S,outro);
   const ylo=-OY/S,yhi=(h-OY)/S,ww=w/S;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#040b1c';ctx.fillRect(0,0,w,h);
@@ -914,14 +914,14 @@ function init(canvas){
   fg.globalAlpha=1;dust.flush(fg,scale);
   star(fg,sx,sy,size*(1+.03*sin(clock*4)),clock,1);
   // Thin horizontal strips of reflected light, brightest directly under the tree.
-  if(t>6.75||t<1.5){
+  if(t>8.85||t<3.2){
    mirror.clearRect(0,0,512,288);mirror.drawImage(fg.canvas,0,0,512,288);
    ctx.save();ctx.globalCompositeOperation='lighter';
    const base=586-29*smooth(35,39.2,t);
    for(let i=0;i<141;i+=1.55){
     const phase=sin(clock*3.1+i*.47)+sin(i*4.3+clock*1.51)*.78;
     const py=(base-4-i*1.91+phase*7)*.4;
-    ctx.globalAlpha=(.34+.18*sin(i*5+clock*3.1))*(1-i/171)*min(1,t<1.5?1-smooth(.53,1.5,t):smooth(6.8,7.8,t));
+    ctx.globalAlpha=(.34+.18*sin(i*5+clock*3.1))*(1-i/171)*min(1,t<3.2?1-smooth(1,3.2,t):smooth(8.85,10.1,t));
     ctx.drawImage(mirror.canvas,0,py,512,1.7,phase*(5+i*.12),base+i,1280,1.9)
    }ctx.restore()
   }
@@ -946,8 +946,8 @@ function init(canvas){
   snowing(ctx,clock,-530,1250,portrait);
   text(ctx,t,portrait,ww,ylo,yhi,state);
   if(still){
-   if(!active||t>.35)still=null;
-   else{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1-smooth(0,.35,t);ctx.drawImage(still.canvas,0,0);ctx.restore()}
+   if(!active||t>.94)still=null;
+   else{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1-smooth(.08,.94,t);ctx.drawImage(still.canvas,0,0);ctx.restore()}
   }
  }
 }
