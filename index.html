@@ -1005,16 +1005,17 @@ function setMode(next){
 function clock(){
  const n=now();
  if(mode!=='play')return n-origin;
- const dt=Math.max(0,n-lastTick);lastTick=n;
+ // Skip long delivery gaps without teleporting the light on the next frame.
+ const dt=Math.min(.055,Math.max(0,n-lastTick));lastTick=n;
  const elapsed=time+dt*(silent?1:music.playbackRate||1);
  if(silent)return elapsed;
- if(music.ended)return 49.83;
+ if(music.ended)return Math.min(49.83,elapsed);
  const at=music.currentTime;
  if(!music.paused&&!music.seeking&&at>0&&at!==mediaAt){
   mediaAt=at;moving=n;
   const drift=at-elapsed;
   // A deliberate forward seek should still land on the requested scene.
-  if(drift>.85)return at;
+  if(drift>.85&&dt<.055&&at-time>2)return at;
   if(drift<-.45){
    // When buffering ends, realign the audio once. Never rewind the tree.
    if(n-lastSeek>1.8&&music.readyState>=2){
